@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>frieda-dev · Developer Portfolio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --ink: #0d0d0d;
+      --paper: #f5f0e8;
+      --accent: #ff4d1c;
+      --muted: #7a7265;
+      --grid: #e8e2d8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'DM Mono', monospace;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease, width 0.2s ease, height 0.2s ease;
+      mix-blend-mode: multiply;
+    }
+    .cursor-ring {
+      width: 40px; height: 40px;
+      border: 1.5px solid var(--ink);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease, width 0.2s ease, height 0.2s ease, opacity 0.2s;
+    }
+    body:hover .cursor-ring { opacity: 1; }
+
+    /* Grid background */
+    .bg-grid {
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* Noise overlay */
+    .noise::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 100;
+      opacity: 0.5;
+    }
+
+    h1, h2, h3, .display {
+      font-family: 'Syne', sans-serif;
+    }
+
+    /* Slide-in animations */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideRight {
+      from { opacity: 0; transform: translateX(-30px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    .animate-up { animation: slideUp 0.7s cubic-bezier(0.16,1,0.3,1) both; }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.35s; }
+    .delay-4 { animation-delay: 0.5s; }
+    .delay-5 { animation-delay: 0.65s; }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 3px; height: 1.1em;
+      background: var(--accent);
+      vertical-align: text-bottom;
+      margin-left: 4px;
+      animation: blink 1s step-end infinite;
+    }
+
+    /* Tag pill */
+    .tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      border: 1px solid var(--ink);
+      padding: 3px 10px;
+      border-radius: 999px;
+      display: inline-block;
+      transition: background 0.2s, color 0.2s;
+    }
+    .tag:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    /* Accent line */
+    .accent-line {
+      display: block;
+      width: 48px;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    /* Card hover */
+    .card {
+      border: 1px solid var(--grid);
+      background: rgba(255,255,255,0.55);
+      backdrop-filter: blur(4px);
+      transition: transform 0.25s cubic-bezier(0.16,1,0.3,1), box-shadow 0.25s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 6px 10px 0 0 var(--ink);
+    }
+
+    /* Divider */
+    hr.styled {
+      border: none;
+      border-top: 1px solid var(--grid);
+      margin: 0;
+    }
+
+    /* Nav link */
+    .nav-link {
+      position: relative;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 1.5px;
+      background: var(--accent);
+      transition: width 0.25s cubic-bezier(0.16,1,0.3,1);
+    }
+    .nav-link:hover { color: var(--ink); }
+    .nav-link:hover::after { width: 100%; }
+
+    /* Stat box */
+    .stat-box {
+      border: 1px solid var(--grid);
+      padding: 20px 28px;
+      background: white;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stat-box:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 5px 5px 0 var(--accent);
+    }
+
+    /* CTA button */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      padding: 14px 28px;
+      border: 2px solid var(--ink);
+      transition: background 0.2s, color 0.2s, transform 0.2s;
+    }
+    .btn-primary:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: translate(-2px,-2px);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      color: var(--ink);
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      padding: 14px 28px;
+      border: 2px solid var(--ink);
+      transition: background 0.2s, color 0.2s, transform 0.2s;
+    }
+    .btn-ghost:hover {
+      background: var(--ink);
+      color: var(--paper);
+      transform: translate(-2px,-2px);
+      box-shadow: 4px 4px 0 var(--accent);
+    }
+
+    /* Rotating badge */
+    @keyframes spin-slow { to { transform: rotate(360deg); } }
+    .spin-slow { animation: spin-slow 12s linear infinite; }
+
+    /* Marquee */
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .marquee-track { animation: marquee 18s linear infinite; }
+    .marquee-track:hover { animation-play-state: paused; }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="bg-grid noise min-h-screen">
+
+  <!-- Custom Cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- ─── NAV ────────────────────────────────── -->
+  <nav class="fixed top-0 left-0 right-0 z-50 border-b border-[var(--grid)] bg-[rgba(245,240,232,0.85)] backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <span class="font-['Syne'] font-800 text-lg tracking-tight text-[var(--ink)]">
+        frieda<span class="text-[var(--accent)]">.</span>dev
+      </span>
+      <div class="flex items-center gap-8">
+        <a href="#about" class="nav-link">About</a>
+        <a href="#skills" class="nav-link">Skills</a>
+        <a href="#stats" class="nav-link">Stats</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+        <span style="font-size:11px;color:var(--muted)">Available for collab</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ─── HERO ───────────────────────────────── -->
+  <section class="pt-40 pb-28 px-6 max-w-6xl mx-auto">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+      <div>
+        <p class="animate-up delay-1 tag mb-6">
+          👋 hey there
+        </p>
+
+        <h1 class="animate-up delay-2 font-['Syne'] font-extrabold text-[clamp(3rem,7vw,5.5rem)] leading-[0.95] tracking-tight text-[var(--ink)] mb-6">
+          frieda<span class="text-[var(--accent)]">-dev</span><span class="cursor-blink"></span>
+        </h1>
+
+        <p class="animate-up delay-3 font-['DM_Mono'] text-[var(--muted)] text-base leading-relaxed mb-8 max-w-md">
+          A passionate developer — building things for the open-source community,
+          constantly learning, always shipping.
+        </p>
+
+        <div class="animate-up delay-4 flex flex-wrap gap-3 mb-10">
+          <span class="tag">they/them</span>
+          <span class="tag">open source</span>
+          <span class="tag">software dev</span>
+          <span class="tag">collaboration</span>
+        </div>
+
+        <div class="animate-up delay-5 flex flex-wrap gap-4">
+          <a href="https://github.com/frieda-dev" target="_blank" class="btn-primary">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            Visit my GitHub
+          </a>
+          <a href="mailto:hello@frieda.dev" class="btn-ghost">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            Get in touch
+          </a>
+        </div>
+      </div>
+
+      <!-- Right: Rotating badge + visual block -->
+      <div class="animate-up delay-3 relative flex items-center justify-center h-96">
+        <!-- Big backdrop text -->
+        <span class="font-['Syne'] font-extrabold text-[180px] leading-none text-[var(--grid)] select-none absolute">fd</span>
+
+        <!-- Card floating -->
+        <div class="card relative z-10 p-8 w-72 ml-12">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-full bg-[var(--ink)] flex items-center justify-center text-[var(--paper)] font-['Syne'] font-bold text-sm">fd</div>
+            <div>
+              <p class="font-['Syne'] font-bold text-sm">frieda-dev</p>
+              <p style="font-size:11px;color:var(--muted)">github.com/frieda-dev</p>
+            </div>
+          </div>
+          <hr class="styled mb-4"/>
+          <ul class="space-y-3 text-xs text-[var(--muted)]">
+            <li class="flex items-center gap-2"><span class="text-base">🛠</span> Working on exciting projects</li>
+            <li class="flex items-center gap-2"><span class="text-base">🌱</span> Constantly leveling up</li>
+            <li class="flex items-center gap-2"><span class="text-base">🤝</span> Open to collaboration</li>
+            <li class="flex items-center gap-2"><span class="text-base">⚡</span> Open source enthusiast</li>
+          </ul>
+          <hr class="styled mt-4 mb-4"/>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 bg-green-400 rounded-full"></span>
+            <span style="font-size:11px;color:var(--muted)">Available · they/them</span>
+          </div>
+        </div>
+
+        <!-- Rotating ring label -->
+        <div class="absolute top-6 right-6 w-24 h-24 spin-slow">
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <defs>
+              <path id="circle" d="M 50,50 m -37,0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"/>
+            </defs>
+            <text style="font-size:11.5px;fill:var(--muted);font-family:'DM Mono',monospace;letter-spacing:2px;">
+              <textPath href="#circle">DEVELOPER · COLLABORATOR · LEARNER · </textPath>
+            </text>
+          </svg>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <span style="font-size:22px">⚡</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── MARQUEE ─────────────────────────────── -->
+  <div class="border-y border-[var(--grid)] py-4 overflow-hidden bg-[var(--ink)] select-none mb-24">
+    <div class="marquee-track flex gap-12 whitespace-nowrap" style="width:max-content">
+      <template id="marquee-items">
+        <span class="font-['DM_Mono'] text-[var(--paper)] text-sm opacity-70">Software Development</span>
+        <span class="text-[var(--accent)]">✦</span>
+        <span class="font-['DM_Mono'] text-[var(--paper)] text-sm opacity-70">Open Source</span>
+        <span class="text-[var(--accent)]">✦</span>
+        <span class="font-['DM_Mono'] text-[var(--paper)] text-sm opacity-70">Collaboration</span>
+        <span class="text-[var(--accent)]">✦</span>
+        <span class="font-['DM_Mono'] text-[var(--paper)] text-sm opacity-70">Continuous Learning</span>
+        <span class="text-[var(--accent)]">✦</span>
+        <span class="font-['DM_Mono'] text-[var(--paper)] text-sm opacity-70">New Technologies</span>
+        <span class="text-[var(--accent)]">✦</span>
+        <span class="font-['DM_Mono'] text-[var(--paper)] text-sm opacity-70">Community Driven</span>
+        <span class="text-[var(--accent)]">✦</span>
+      </template>
+    </div>
+  </div>
+
+  <!-- ─── ABOUT ─────────────────────────────── -->
+  <section id="about" class="px-6 max-w-6xl mx-auto mb-28">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+      <div class="reveal">
+        <span class="accent-line mb-4"></span>
+        <h2 class="font-['Syne'] text-3xl font-extrabold mb-3">About Me</h2>
+        <p class="text-[var(--muted)] text-sm leading-relaxed">
+          I'm a developer driven by curiosity. I build, break, and rebuild — always chasing
+          that perfect solution and contributing back to the community whenever I can.
+        </p>
+      </div>
+      <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-5 reveal">
+        <div class="card p-6">
+          <div class="text-2xl mb-3">🛠</div>
+          <h3 class="font-['Syne'] font-bold text-base mb-1">Currently Building</h3>
+          <p class="text-[var(--muted)] text-sm leading-relaxed">Working on various projects across different domains — always experimenting.</p>
+        </div>
+        <div class="card p-6">
+          <div class="text-2xl mb-3">🌱</div>
+          <h3 class="font-['Syne'] font-bold text-base mb-1">Always Learning</h3>
+          <p class="text-[var(--muted)] text-sm leading-relaxed">Constantly improving skills and exploring the latest in software development.</p>
+        </div>
+        <div class="card p-6">
+          <div class="text-2xl mb-3">🤝</div>
+          <h3 class="font-['Syne'] font-bold text-base mb-1">Open to Collaborate</h3>
+          <p class="text-[var(--muted)] text-sm leading-relaxed">Have an interesting project? Let's build something meaningful together.</p>
+        </div>
+        <div class="card p-6">
+          <div class="text-2xl mb-3">💬</div>
+          <h3 class="font-['Syne'] font-bold text-base mb-1">Ask Me Anything</h3>
+          <p class="text-[var(--muted)] text-sm leading-relaxed">Software development, open source workflows, tooling — always happy to chat.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── SKILLS ────────────────────────────── -->
+  <section id="skills" class="px-6 max-w-6xl mx-auto mb-28">
+    <div class="reveal">
+      <span class="accent-line mb-4"></span>
+      <h2 class="font-['Syne'] text-3xl font-extrabold mb-10">Interests & Focus</h2>
+    </div>
+    <div class="reveal flex flex-wrap gap-3">
+      <span class="tag text-sm px-5 py-2">Open Source</span>
+      <span class="tag text-sm px-5 py-2">Software Architecture</span>
+      <span class="tag text-sm px-5 py-2">Developer Tooling</span>
+      <span class="tag text-sm px-5 py-2">Community Building</span>
+      <span class="tag text-sm px-5 py-2">New Technologies</span>
+      <span class="tag text-sm px-5 py-2">Code Review</span>
+      <span class="tag text-sm px-5 py-2">Technical Writing</span>
+      <span class="tag text-sm px-5 py-2">API Design</span>
+      <span class="tag text-sm px-5 py-2">Git Workflows</span>
+    </div>
+  </section>
+
+  <!-- ─── STATS ─────────────────────────────── -->
+  <section id="stats" class="px-6 max-w-6xl mx-auto mb-28">
+    <div class="reveal mb-10">
+      <span class="accent-line mb-4"></span>
+      <h2 class="font-['Syne'] text-3xl font-extrabold">GitHub Stats</h2>
+    </div>
+    <div class="reveal grid grid-cols-1 sm:grid-cols-3 gap-5 mb-10">
+      <div class="stat-box">
+        <p style="font-size:11px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px">Username</p>
+        <p class="font-['Syne'] font-bold text-2xl">frieda-dev</p>
+      </div>
+      <div class="stat-box">
+        <p style="font-size:11px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px">Pronouns</p>
+        <p class="font-['Syne'] font-bold text-2xl">They / Them</p>
+      </div>
+      <div class="stat-box">
+        <p style="font-size:11px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px">Status</p>
+        <p class="font-['Syne'] font-bold text-2xl flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-green-400 inline-block"></span>Active
+        </p>
+      </div>
+    </div>
+
+    <!-- GitHub contribution graph placeholder -->
+    <div class="reveal border border-[var(--grid)] bg-white p-8">
+      <p style="font-size:11px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:20px">Contribution Activity</p>
+      <div class="grid gap-1" style="grid-template-columns: repeat(52,1fr)">
+        <script>
+          // Will be rendered in JS below
+        </script>
+      </div>
+      <div id="contrib-grid" class="flex flex-wrap gap-1 mb-4"></div>
+      <div class="flex items-center gap-2 justify-end">
+        <span style="font-size:11px;color:var(--muted)">Less</span>
+        <span class="w-3 h-3 rounded-sm" style="background:#eee"></span>
+        <span class="w-3 h-3 rounded-sm" style="background:#f9c6b5"></span>
+        <span class="w-3 h-3 rounded-sm" style="background:#f4865a"></span>
+        <span class="w-3 h-3 rounded-sm" style="background:var(--accent)"></span>
+        <span class="w-3 h-3 rounded-sm" style="background:#b33510"></span>
+        <span style="font-size:11px;color:var(--muted)">More</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── CONTACT ───────────────────────────── -->
+  <section id="contact" class="px-6 max-w-6xl mx-auto mb-28">
+    <div class="reveal border border-[var(--ink)] p-12 lg:p-16 relative overflow-hidden">
+      <!-- Background large text -->
+      <span class="font-['Syne'] font-extrabold text-[120px] leading-none text-[var(--grid)] select-none absolute -right-4 -bottom-6 opacity-50">👋</span>
+
+      <span class="accent-line mb-6"></span>
+      <h2 class="font-['Syne'] text-4xl lg:text-5xl font-extrabold mb-4 relative z-10">
+        Let's build<br/>something together.
+      </h2>
+      <p class="text-[var(--muted)] text-sm leading-relaxed mb-10 max-w-md relative z-10">
+        Whether you have an interesting project, want to collaborate on open source,
+        or just want to talk dev — my inbox is always open.
+      </p>
+      <div class="flex flex-wrap gap-4 relative z-10">
+        <a href="https://github.com/frieda-dev" target="_blank" class="btn-primary">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          Open GitHub Profile
+        </a>
+        <a href="mailto:hello@frieda.dev" class="btn-ghost">
+          Say hello →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ────────────────────────────── -->
+  <footer class="border-t border-[var(--grid)] px-6 py-8 max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+    <span class="font-['Syne'] font-bold text-lg">frieda<span class="text-[var(--accent)]">.</span>dev</span>
+    <p style="font-size:11px;color:var(--muted)">Thanks for visiting — explore my repos &amp; reach out anytime.</p>
+    <div class="flex gap-5">
+      <a href="https://github.com/frieda-dev" target="_blank" class="nav-link">GitHub</a>
+    </div>
+  </footer>
+
+  <script>
+    /* ── Cursor ── */
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    function animCursor() {
+      cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+      rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(animCursor);
+    }
+    animCursor();
+    document.querySelectorAll('a,button,.tag,.stat-box,.card').forEach(el => {
+      el.addEventListener('mouseenter', () => { cursor.style.width='20px'; cursor.style.height='20px'; ring.style.width='56px'; ring.style.height='56px'; });
+      el.addEventListener('mouseleave', () => { cursor.style.width='12px'; cursor.style.height='12px'; ring.style.width='40px'; ring.style.height='40px'; });
+    });
+
+    /* ── Marquee duplicate ── */
+    const track = document.querySelector('.marquee-track');
+    const tpl   = document.getElementById('marquee-items');
+    // Fill with template content twice for infinite loop
+    const inner = tpl.innerHTML.repeat(4);
+    track.innerHTML = inner;
+
+    /* ── Contribution grid ── */
+    const grid = document.getElementById('contrib-grid');
+    const colors = ['#eeeeee','#f9c6b5','#f4865a','#ff4d1c','#b33510'];
+    for (let i = 0; i < 364; i++) {
+      const cell = document.createElement('div');
+      const w = Math.random();
+      const ci = w < 0.6 ? 0 : w < 0.75 ? 1 : w < 0.88 ? 2 : w < 0.96 ? 3 : 4;
+      cell.style.cssText = `width:12px;height:12px;border-radius:2px;background:${colors[ci]};transition:transform 0.15s;cursor:default`;
+      cell.title = `${Math.floor(Math.random()*12)} contributions`;
+      cell.addEventListener('mouseenter', () => { cell.style.transform='scale(1.4)'; });
+      cell.addEventListener('mouseleave', () => { cell.style.transform='scale(1)'; });
+      grid.appendChild(cell);
+    }
+
+    /* ── Scroll reveal ── */
+    const reveals = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          e.target.style.transitionDelay = (i * 0.05) + 's';
+          e.target.classList.add('visible');
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(r => obs.observe(r));
+  </script>
+</body>
+</html>
